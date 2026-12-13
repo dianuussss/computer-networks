@@ -1,0 +1,5 @@
+Docker Engine 29.9.2
+Docker Compose version v5.6.1
+Internal=true
+renderer running published-ports=0
+target running published-ports=0

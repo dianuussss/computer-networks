@@ -1,0 +1,11 @@
+ Container itmo-networks-ansible-caddy-2af9f3d818b845359cff8fb59d1e4b7e-target-1 Stopping 
+ Container itmo-networks-ansible-caddy-2af9f3d818b845359cff8fb59d1e4b7e-renderer-1 Stopping 
+ Container itmo-networks-ansible-caddy-2af9f3d818b845359cff8fb59d1e4b7e-target-1 Stopped 
+ Container itmo-networks-ansible-caddy-2af9f3d818b845359cff8fb59d1e4b7e-target-1 Removing 
+ Container itmo-networks-ansible-caddy-2af9f3d818b845359cff8fb59d1e4b7e-target-1 Removed 
+ Container itmo-networks-ansible-caddy-2af9f3d818b845359cff8fb59d1e4b7e-renderer-1 Stopped 
+ Container itmo-networks-ansible-caddy-2af9f3d818b845359cff8fb59d1e4b7e-renderer-1 Removing 
+ Container itmo-networks-ansible-caddy-2af9f3d818b845359cff8fb59d1e4b7e-renderer-1 Removed 
+ Network itmo-networks-ansible-caddy-2af9f3d818b845359cff8fb59d1e4b7e_default Removing 
+ Network itmo-networks-ansible-caddy-2af9f3d818b845359cff8fb59d1e4b7e_default Removed 
+Remaining project containers=0; networks=0; volumes=0

@@ -1,0 +1,55 @@
+---
+- name: Manage a local lab file
+  hosts: my_servers
+  gather_facts: false
+  vars:
+    exercise_file: /lab/runtime/ansible-lab.txt
+    original_content: "created by Ansible\n"
+    updated_content: "updated by Ansible\n"
+  tasks:
+    - name: "1. Create file with original text"
+      ansible.builtin.copy:
+        dest: "{{ exercise_file }}"
+        content: "{{ original_content }}"
+        mode: "0600"
+
+    - name: "2. Read file"
+      ansible.builtin.slurp:
+        src: "{{ exercise_file }}"
+      register: original_file
+
+    - name: Verify original content
+      ansible.builtin.assert:
+        that: original_file.content | b64decode == original_content
+        success_msg: "Original text: {{ original_file.content | b64decode | trim }}"
+
+    - name: "3. Update file content"
+      ansible.builtin.copy:
+        dest: "{{ exercise_file }}"
+        content: "{{ updated_content }}"
+        mode: "0600"
+
+    - name: Read updated file
+      ansible.builtin.slurp:
+        src: "{{ exercise_file }}"
+      register: updated_file
+
+    - name: Verify updated content
+      ansible.builtin.assert:
+        that: updated_file.content | b64decode == updated_content
+        success_msg: "New text: {{ updated_file.content | b64decode | trim }}"
+
+    - name: "4. Remove file"
+      ansible.builtin.file:
+        path: "{{ exercise_file }}"
+        state: absent
+
+    - name: Check path after removal
+      ansible.builtin.stat:
+        path: "{{ exercise_file }}"
+      register: removed_file
+
+    - name: Verify file removal
+      ansible.builtin.assert:
+        that: not removed_file.stat.exists
+        success_msg: "File absent: {{ exercise_file }}"

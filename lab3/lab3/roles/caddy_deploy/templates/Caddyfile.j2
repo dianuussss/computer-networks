@@ -1,0 +1,9 @@
+{
+	admin unix/{{ lab_root }}/run/admin.sock
+}
+
+http://:{{ lab_port }} {
+	root * {{ lab_root }}/www
+	header X-Lab-Managed-By "{{ lab_header_value }}"
+	file_server
+}

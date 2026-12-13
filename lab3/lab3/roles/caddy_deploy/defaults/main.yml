@@ -1,0 +1,4 @@
+---
+lab_root: /lab/runtime
+lab_port: 8080
+lab_header_value: Ansible-Lab

@@ -1,0 +1,7 @@
+*
+!ansible.cfg
+!inventory/**
+!file_crud.yml
+!caddy_deploy.yml
+!roles/**
+!verify.py

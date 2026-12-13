@@ -1,0 +1,13 @@
+---
+- name: Reload running Caddy
+  ansible.builtin.command:
+    argv:
+      - "{{ lab_root }}/bin/caddy"
+      - reload
+      - --config
+      - "{{ lab_root }}/Caddyfile"
+      - --adapter
+      - caddyfile
+      - --address
+      - "unix/{{ lab_root }}/run/admin.sock"
+  when: lab_admin_socket.stat.issock | default(false)

@@ -1,0 +1,176 @@
+UTC 2026-11-19T00:07:40+00:00
+$ ansible --version
+ansible [core 2.20.11]
+  config file = /lab/ansible.cfg
+  configured module search path = ['/tmp/ansible-config/plugins/modules', '/usr/share/ansible/plugins/modules']
+  ansible python module location = /usr/local/lib/python3.12/site-packages/ansible
+  ansible collection location = /tmp/ansible-config/collections:/usr/share/ansible/collections
+  executable location = /usr/local/bin/ansible
+  python version = 3.12.16 (main, Nov  5 2026, 07:58:20) [GCC 14.2.0] (/usr/local/bin/python)
+  jinja version = 3.1.6
+  pyyaml version = 6.0.3 (with libyaml v0.2.5)
+$ ansible my_servers -m ansible.builtin.ping
+local_server | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+$ ansible-playbook --syntax-check file_crud.yml
+
+playbook: file_crud.yml
+$ ansible-playbook --syntax-check caddy_deploy.yml
+
+playbook: caddy_deploy.yml
+$ ansible-playbook file_crud.yml
+
+PLAY [Manage a local lab file] *************************************************
+
+TASK [1. Create file with original text] ***************************************
+changed: [local_server]
+
+TASK [2. Read file] ************************************************************
+ok: [local_server]
+
+TASK [Verify original content] *************************************************
+ok: [local_server] => {
+    "changed": false,
+    "msg": "Original text: created by Ansible"
+}
+
+TASK [3. Update file content] **************************************************
+changed: [local_server]
+
+TASK [Read updated file] *******************************************************
+ok: [local_server]
+
+TASK [Verify updated content] **************************************************
+ok: [local_server] => {
+    "changed": false,
+    "msg": "New text: updated by Ansible"
+}
+
+TASK [4. Remove file] **********************************************************
+changed: [local_server]
+
+TASK [Check path after removal] ************************************************
+ok: [local_server]
+
+TASK [Verify file removal] *****************************************************
+ok: [local_server] => {
+    "changed": false,
+    "msg": "File absent: /lab/runtime/ansible-lab.txt"
+}
+
+PLAY RECAP *********************************************************************
+local_server               : ok=9    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+$ ansible-playbook caddy_deploy.yml
+
+PLAY [Deploy and configure Caddy] **********************************************
+
+TASK [caddy_deploy : Validate the lab header value] ****************************
+ok: [local_server] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [caddy_deploy : Create Caddy working directories] *************************
+changed: [local_server] => (item=bin)
+changed: [local_server] => (item=run)
+changed: [local_server] => (item=www)
+
+TASK [caddy_deploy : Install Caddy from the bundled official image] ************
+changed: [local_server]
+
+TASK [caddy_deploy : Deploy the custom homepage] *******************************
+changed: [local_server]
+
+TASK [caddy_deploy : Check whether the Caddy admin socket exists] **************
+ok: [local_server]
+
+TASK [caddy_deploy : Validate and install the Caddyfile template] **************
+changed: [local_server]
+
+RUNNING HANDLER [caddy_deploy : Reload running Caddy] **************************
+skipping: [local_server]
+
+PLAY RECAP *********************************************************************
+local_server               : ok=6    changed=4    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+$ /lab/runtime/bin/caddy version
+v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=
+$ /lab/runtime/bin/caddy validate --config /lab/runtime/Caddyfile --adapter caddyfile
+{"level":"info","ts":1795046865.3474038,"msg":"using config from file","file":"/lab/runtime/Caddyfile"}
+{"level":"info","ts":1795046865.3477166,"msg":"adapted config to JSON","adapter":"caddyfile"}
+{"level":"info","ts":1795046865.3479583,"logger":"http","msg":"servers shutting down with eternal grace period"}
+{"level":"info","ts":1795046865.3479958,"logger":"tls.cache.maintenance","msg":"started background certificate maintenance","cache":"0x2a7e0fc9700"}
+{"level":"info","ts":1795046865.3480346,"logger":"tls.cache.maintenance","msg":"stopped background certificate maintenance","cache":"0x2a7e0fc9700"}
+Valid configuration
+GET / -> 200 | X-Lab-Managed-By: Ansible-Lab | Hello, Caddy!
+$ ansible-playbook caddy_deploy.yml --extra-vars lab_header_value=Ansible-Lab-Revised
+
+PLAY [Deploy and configure Caddy] **********************************************
+
+TASK [caddy_deploy : Validate the lab header value] ****************************
+ok: [local_server] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [caddy_deploy : Create Caddy working directories] *************************
+ok: [local_server] => (item=bin)
+ok: [local_server] => (item=run)
+ok: [local_server] => (item=www)
+
+TASK [caddy_deploy : Install Caddy from the bundled official image] ************
+ok: [local_server]
+
+TASK [caddy_deploy : Deploy the custom homepage] *******************************
+ok: [local_server]
+
+TASK [caddy_deploy : Check whether the Caddy admin socket exists] **************
+ok: [local_server]
+
+TASK [caddy_deploy : Validate and install the Caddyfile template] **************
+changed: [local_server]
+
+RUNNING HANDLER [caddy_deploy : Reload running Caddy] **************************
+changed: [local_server]
+
+PLAY RECAP *********************************************************************
+local_server               : ok=7    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+GET / -> 200 | X-Lab-Managed-By: Ansible-Lab-Revised | Hello, Caddy!
+Caddy PID 426 alive after reload | homepage SHA256: 615aa13535d113ca1812de5b69ce40e6e38974d828dc2c6bcff1d00d9d8da4da
+$ ansible-playbook caddy_deploy.yml --extra-vars lab_header_value=Ansible-Lab-Revised
+
+PLAY [Deploy and configure Caddy] **********************************************
+
+TASK [caddy_deploy : Validate the lab header value] ****************************
+ok: [local_server] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [caddy_deploy : Create Caddy working directories] *************************
+ok: [local_server] => (item=bin)
+ok: [local_server] => (item=run)
+ok: [local_server] => (item=www)
+
+TASK [caddy_deploy : Install Caddy from the bundled official image] ************
+ok: [local_server]
+
+TASK [caddy_deploy : Deploy the custom homepage] *******************************
+ok: [local_server]
+
+TASK [caddy_deploy : Check whether the Caddy admin socket exists] **************
+ok: [local_server]
+
+TASK [caddy_deploy : Validate and install the Caddyfile template] **************
+ok: [local_server]
+
+PLAY RECAP *********************************************************************
+local_server               : ok=6    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+Saved 01-file-operations.png (71798 bytes)
+Saved 02-caddy-homepage.png (22528 bytes)
+PASS | 19.7 s

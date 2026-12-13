@@ -1,0 +1,40 @@
+---
+- name: Validate the lab header value
+  ansible.builtin.assert:
+    that: lab_header_value is match('^[A-Za-z0-9-]{1,64}$')
+
+- name: Create Caddy working directories
+  ansible.builtin.file:
+    path: "{{ lab_root }}/{{ item }}"
+    mode: "0700"
+    state: directory
+  loop:
+    - bin
+    - run
+    - www
+
+- name: Install Caddy from the bundled official image
+  ansible.builtin.copy:
+    src: /opt/lab/caddy
+    dest: "{{ lab_root }}/bin/caddy"
+    remote_src: true
+    mode: "0755"
+
+- name: Deploy the custom homepage
+  ansible.builtin.copy:
+    src: index.html
+    dest: "{{ lab_root }}/www/index.html"
+    mode: "0644"
+
+- name: Check whether the Caddy admin socket exists
+  ansible.builtin.stat:
+    path: "{{ lab_root }}/run/admin.sock"
+  register: lab_admin_socket
+
+- name: Validate and install the Caddyfile template
+  ansible.builtin.template:
+    src: Caddyfile.j2
+    dest: "{{ lab_root }}/Caddyfile"
+    mode: "0600"
+    validate: "{{ lab_root }}/bin/caddy validate --config %s --adapter caddyfile"
+  notify: Reload running Caddy
